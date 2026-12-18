@@ -6,12 +6,12 @@ package frc.robot;
 
 import frc.robot.Constants.OperatorConstants;
 
-import org.ironmaple.simulation.SimulatedArena;
-import org.ironmaple.simulation.seasonspecific.rebuilt2026.Arena2026Rebuilt;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.subsystems.IntakeSubsystem;
+import frc.robot.subsystems.ShooterSubsystem;
 import frc.robot.subsystems.SwerveSubsystem;
 import frc.robot.sim.SimManager;
 import edu.wpi.first.math.MathUtil;
@@ -31,6 +31,8 @@ public class RobotContainer {
 
   // The robot's subsystems and commands are defined here...
   public final SwerveSubsystem swerveSubsystem;
+  public final IntakeSubsystem intakeSubsystem;
+  public final ShooterSubsystem shooterSubsystem;
   public SimManager simManager;
 
   private final CommandXboxController driverController = new CommandXboxController(0);
@@ -44,10 +46,13 @@ private static final double MAX_ANGULAR_SPEED = Math.PI * 2; // rad/s (1 full tu
   public RobotContainer() {
 
     swerveSubsystem = new SwerveSubsystem();
-    // Set up the simulated arena before any drivetrain is created (only runs in desktop sim)
+    intakeSubsystem = new IntakeSubsystem(swerveSubsystem.getMapleSimDrive());
+    shooterSubsystem = new ShooterSubsystem(swerveSubsystem.getMapleSimDrive(), intakeSubsystem);
+    // YAGSL registers its drivetrain in its own (shaded) maple-sim arena, which already defaults
+    // to Arena2026Rebuilt. Don't overrideInstance() here: it would replace the arena the robot lives in.
     if (Robot.isSimulation()) {
-      SimulatedArena.overrideInstance(new Arena2026Rebuilt());
       simManager = new SimManager(swerveSubsystem);
+      swerveSubsystem.setBumpSlopeSupplier(simManager::getBumpSlopeX);
     }
 
     // Configure the trigger bindings
@@ -72,6 +77,10 @@ private static final double MAX_ANGULAR_SPEED = Math.PI * 2; // rad/s (1 full tu
     // Press A to reset both odometry and the physics chassis back to spawn
     driverController.a().onTrue(
         Commands.runOnce(() -> swerveSubsystem.resetPose(new Pose2d(1, 4, Rotation2d.fromDegrees(0)))));
+    // Hold right trigger to run the intake
+    driverController.rightTrigger().whileTrue(intakeSubsystem.intakeCommand());
+    // Hold left trigger to shoot (face the hub; speed is set from distance)
+    driverController.leftTrigger().whileTrue(shooterSubsystem.shootCommand());
     
   }
 
