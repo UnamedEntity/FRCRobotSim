@@ -5,10 +5,15 @@
 package frc.robot;
 
 import frc.robot.Constants.OperatorConstants;
+
+import org.ironmaple.simulation.SimulatedArena;
+import org.ironmaple.simulation.seasonspecific.rebuilt2026.Arena2026Rebuilt;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.SwerveSubsystem;
+import frc.robot.sim.SimManager;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -17,16 +22,25 @@ import frc.robot.subsystems.SwerveSubsystem;
  * subsystems, commands, and trigger mappings) should be declared here.
  */
 public class RobotContainer {
-  // The robot's subsystems and commands are defined here...
-  public final SwerveSubsystem swerveSubsystem = new SwerveSubsystem();
 
+  // The robot's subsystems and commands are defined here...
+  public final SwerveSubsystem swerveSubsystem;
+  public SimManager simManager;
 
   // Replace with CommandPS4Controller or CommandJoystick if needed
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
 
-  /** The container for the robot. Contains subsystems, OI devices, and commands. */
+  /** The container for the robot. Contains subsys*tems, OI devices, and commands. */
   public RobotContainer() {
+
+    swerveSubsystem = new SwerveSubsystem();
+    // Set up the simulated arena before any drivetrain is created (only runs in desktop sim)
+    if (Robot.isSimulation()) {
+      SimulatedArena.overrideInstance(new Arena2026Rebuilt());
+      simManager = new SimManager(swerveSubsystem);
+    }
+
     // Configure the trigger bindings
     configureBindings();
   }
