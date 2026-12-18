@@ -14,6 +14,12 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.SwerveSubsystem;
 import frc.robot.sim.SimManager;
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -27,9 +33,12 @@ public class RobotContainer {
   public final SwerveSubsystem swerveSubsystem;
   public SimManager simManager;
 
-  // Replace with CommandPS4Controller or CommandJoystick if needed
-  private final CommandXboxController m_driverController =
-      new CommandXboxController(OperatorConstants.kDriverControllerPort);
+  private final CommandXboxController driverController = new CommandXboxController(0);
+
+private static final double DEADBAND = 0.08;
+// Match the maximumSpeed you passed into createSwerveDrive(...)
+private static final double MAX_SPEED = 8.0; // m/s
+private static final double MAX_ANGULAR_SPEED = Math.PI * 2; // rad/s (1 full turn/sec)
 
   /** The container for the robot. Contains subsys*tems, OI devices, and commands. */
   public RobotContainer() {
@@ -55,6 +64,14 @@ public class RobotContainer {
    * joysticks}.
    */
   private void configureBindings() {
+    swerveSubsystem.setDefaultCommand(
+    swerveSubsystem.driveFieldOriented(
+        () -> -MathUtil.applyDeadband(driverController.getLeftY(), DEADBAND) * MAX_SPEED,
+        () -> -MathUtil.applyDeadband(driverController.getLeftX(), DEADBAND) * MAX_SPEED,
+        () -> -MathUtil.applyDeadband(driverController.getRightX(), DEADBAND) * MAX_ANGULAR_SPEED));
+    // Press A to reset both odometry and the physics chassis back to spawn
+    driverController.a().onTrue(
+        Commands.runOnce(() -> swerveSubsystem.resetPose(new Pose2d(1, 4, Rotation2d.fromDegrees(0)))));
     
   }
 

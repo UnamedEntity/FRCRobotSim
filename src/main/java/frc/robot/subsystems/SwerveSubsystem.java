@@ -3,13 +3,16 @@ package frc.robot.subsystems;
 import java.io.File;
 import java.io.IOException;
 import java.util.Optional;
+import java.util.function.DoubleSupplier;
+
 import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
 import swervelib.SwerveDrive;
 import swervelib.parser.SwerveParser;
 import swervelib.telemetry.SwerveDriveTelemetry;
@@ -42,4 +45,22 @@ public class SwerveSubsystem extends SubsystemBase {
     public Optional<swervelib.simulation.ironmaple.simulation.drivesims.SwerveDriveSimulation> getMapleSimDrive() {
         return swerveDrive.getMapleSimDrive();
     }
+
+    public Command driveFieldOriented(
+        DoubleSupplier xVelocity,
+        DoubleSupplier yVelocity,
+        DoubleSupplier omega) {
+    return run(() -> swerveDrive.driveFieldOriented(
+        new ChassisSpeeds(
+            xVelocity.getAsDouble(),
+            yVelocity.getAsDouble(),
+            omega.getAsDouble())));
+    }
+
+    public void resetPose(Pose2d pose) {
+    swerveDrive.resetOdometry(pose);
+    swerveDrive.getMapleSimDrive()
+        .ifPresent(sim -> sim.setSimulationWorldPose(pose));
+    }   
+
 }
