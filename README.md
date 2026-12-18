@@ -18,10 +18,10 @@
 
 ## Step-by-Step Walkthrough
 
-###Install WPIlib 2026
+### Install WPIlib 2026
 -https://github.com/wpilibsuite/allwpilib/releases
 
-###Open Project
+### Open Project
 - Open WPIlib in VS Code
 - Click the WPILib Icon(top right)
 - Type in the search bar "Import Project" and select the Import Project option
@@ -29,7 +29,7 @@
 - Type in Team Number
 - Complete the import
 
-###Install Dependencies
+### Install Dependencies
 - Go to the WPILib Vendor Depdencies Icon(icon is in the middle on the far left)
 - Install the dependencies listed above
 
