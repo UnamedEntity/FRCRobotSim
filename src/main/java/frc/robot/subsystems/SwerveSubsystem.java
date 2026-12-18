@@ -50,7 +50,7 @@ public class SwerveSubsystem extends SubsystemBase {
         DoubleSupplier xVelocity,
         DoubleSupplier yVelocity,
         DoubleSupplier omega) {
-    return run(() -> swerveDrive.driveFieldOriented(
+    return run(() -> swerveDrive.drive(
         new ChassisSpeeds(
             xVelocity.getAsDouble(),
             yVelocity.getAsDouble(),
